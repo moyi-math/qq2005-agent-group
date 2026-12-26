@@ -1043,3 +1043,10 @@ input:focus, textarea:focus { outline: none; }
 .panel-footer .lb-btn { flex: none; padding: 3px 6px; }
 .panel-footer-spacer { flex: 1; }
 .panel-footer-tip { color: #7a8a9a; font-size: 10px; font-family: Tahoma, sans-serif; }
+
+
+/* 斜杠命令候选/补全 */
+.slash-menu { width: 232px; }
+.slash-cmd { font-family: Consolas, "Courier New", monospace; font-weight: bold; }
+.slash-desc { margin-left: auto; color: #8a9bb0; font-size: 11px; }
+.mention-item.active .slash-desc { color: #DCEBFF; }

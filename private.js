@@ -144,6 +144,53 @@
   }
 
   /* ---------- 发送 ---------- */
+  /* ---------- 斜杠命令补全(/c → /clear) ---------- */
+  const PM_SLASH = [{ cmd: '/clear', desc: '清空私聊记录' }];
+  let pmSlashOpen = false;
+  let pmSlashDismissed = null;
+  function closePmSlash() {
+    pmSlashOpen = false;
+    const menu = $('#pmCmdMenu');
+    if (menu) { menu.classList.add('hidden'); menu.innerHTML = ''; }
+  }
+  function applyPmSlash(cmd) {
+    const box = $('#pmInput');
+    if (!box) return;
+    box.value = cmd || '/clear';
+    const len = box.value.length;
+    box.setSelectionRange(len, len);
+    box.focus();
+    pmSlashDismissed = null;
+    closePmSlash();
+  }
+  function updatePmSlash() {
+    const box = $('#pmInput');
+    const menu = $('#pmCmdMenu');
+    if (!box || !menu) return;
+    const value = box.value;
+    if (!/^\/\S*$/.test(value) || value.length > 20) { pmSlashDismissed = null; closePmSlash(); return; }
+    const lower = value.toLowerCase();
+    const full = '/clear';
+    if (lower.length >= 2 && lower !== full && full.startsWith(lower)) {
+      if (pmSlashDismissed === value) return;
+      const pos = box.selectionStart == null ? value.length : box.selectionStart;
+      const selEnd = box.selectionEnd == null ? value.length : box.selectionEnd;
+      if (pos !== value.length || selEnd !== value.length) return;
+      box.value = full;
+      try { box.setSelectionRange(value.length, full.length); } catch (e) { /* ignore */ }
+      pmSlashDismissed = null;
+      closePmSlash();
+      return;
+    }
+    if (lower === full) { pmSlashDismissed = null; closePmSlash(); return; }
+    if (pmSlashDismissed === value) { closePmSlash(); return; }
+    const matches = PM_SLASH.filter((c) => c.cmd.startsWith(lower));
+    if (!matches.length) { closePmSlash(); return; }
+    pmSlashOpen = true;
+    menu.innerHTML = matches.map((c, i) => `<div class="mention-item${i === 0 ? ' active' : ''}" data-cmd="${c.cmd}"><span class="slash-cmd">${c.cmd}</span><span class="slash-desc">${escapeHtml(c.desc)}</span></div>`).join('');
+    menu.classList.remove('hidden');
+  }
+
   async function send() {
     const input = $('#pmInput');
     const text = input.value.trim();
@@ -255,7 +302,30 @@
     }));
     $('#pmSendBtn').addEventListener('click', send);
     $('#pmCloseBtn').addEventListener('click', () => { $('#pmInput').value = ''; $('#pmInput').focus(); });
+    const pmCmdMenu = $('#pmCmdMenu');
+    if (pmCmdMenu) {
+      pmCmdMenu.addEventListener('mousedown', (e) => {
+        const item = e.target.closest('.mention-item');
+        if (!item) return;
+        e.preventDefault();
+        applyPmSlash(item.dataset.cmd);
+      });
+    }
+    $('#pmInput').addEventListener('input', updatePmSlash);
+    $('#pmInput').addEventListener('compositionend', () => setTimeout(updatePmSlash, 0));
     $('#pmInput').addEventListener('keydown', (e) => {
+      if (pmSlashOpen && !e.isComposing) {
+        if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); applyPmSlash('/clear'); return; }
+        if (e.key === 'Escape') { e.preventDefault(); pmSlashDismissed = $('#pmInput').value; closePmSlash(); return; }
+      }
+      if (e.key === 'Tab' && !e.isComposing) {
+        const box = $('#pmInput');
+        if (box && box.value.toLowerCase() === '/clear' && box.selectionStart !== box.selectionEnd) {
+          e.preventDefault();
+          box.setSelectionRange(box.value.length, box.value.length);
+          return;
+        }
+      }
       if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); }
     });
     $('#pmEmojiBtn').addEventListener('click', (e) => {

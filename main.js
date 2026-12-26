@@ -930,6 +930,18 @@ function setupAutoShot() {
       await wait(2600);
       await shoot('shot-panel.png');
     }
+    if (steps.includes('slash')) {
+      try {
+        const r1 = await win.webContents.executeJavaScript(`(() => { const i = document.querySelector('#inputBox'); if (!i) return null; i.focus(); i.value = '/'; i.setSelectionRange(1, 1); i.dispatchEvent(new Event('input', { bubbles: true })); const m = document.querySelector('#slashMenu'); return { menu: !!(m && !m.classList.contains('hidden')), text: m ? m.textContent : '' }; })()`);
+        await wait(300);
+        await shoot('shot-slash-menu.png');
+        const r2 = await win.webContents.executeJavaScript(`(() => { const i = document.querySelector('#inputBox'); i.value = '/c'; i.setSelectionRange(2, 2); i.dispatchEvent(new Event('input', { bubbles: true })); const m = document.querySelector('#slashMenu'); return { value: i.value, start: i.selectionStart, end: i.selectionEnd, menuHidden: !!(m && m.classList.contains('hidden')) }; })()`);
+        await wait(300);
+        await shoot('shot-slash-complete.png');
+        console.log('SLASH TEST:', JSON.stringify(r1), JSON.stringify(r2));
+        await win.webContents.executeJavaScript(`(() => { const i = document.querySelector('#inputBox'); i.value = ''; i.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+      } catch (e) { console.error('SLASH TEST FAIL', e); }
+    }
     if (steps.includes('chat')) {
       try {
         await win.webContents.executeJavaScript(`(async () => {

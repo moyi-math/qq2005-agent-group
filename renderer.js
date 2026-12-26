@@ -391,6 +391,58 @@
     if (menu) { menu.classList.add('hidden'); menu.innerHTML = ''; }
   }
 
+
+  /* ================= 斜杠命令补全(/c → /clear) ================= */
+  const SLASH_COMMANDS = [{ cmd: '/clear', desc: '清空聊天记录' }];
+  let slashOpen = false;
+  let slashDismissedValue = null;
+
+  function closeSlash() {
+    slashOpen = false;
+    const menu = $('#slashMenu');
+    if (menu) { menu.classList.add('hidden'); menu.innerHTML = ''; }
+  }
+
+  function applySlash(cmd) {
+    const box = $('#inputBox');
+    if (!box) return;
+    box.value = cmd || '/clear';
+    const len = box.value.length;
+    box.setSelectionRange(len, len);
+    box.focus();
+    slashDismissedValue = null;
+    closeSlash();
+  }
+
+  function updateSlash() {
+    const box = $('#inputBox');
+    const menu = $('#slashMenu');
+    if (!box || !menu) return;
+    const value = box.value;
+    if (!/^\/\S*$/.test(value) || value.length > 20) { slashDismissedValue = null; closeSlash(); return; }
+    const lower = value.toLowerCase();
+    const full = '/clear';
+    // 输入 /c、/cl… 立即补全成 /clear,并选中没打完的部分;继续打字或直接回车都行
+    if (lower.length >= 2 && lower !== full && full.startsWith(lower)) {
+      if (slashDismissedValue === value) return;
+      const pos = box.selectionStart == null ? value.length : box.selectionStart;
+      const selEnd = box.selectionEnd == null ? value.length : box.selectionEnd;
+      if (pos !== value.length || selEnd !== value.length) return;
+      box.value = full;
+      try { box.setSelectionRange(value.length, full.length); } catch (e) { /* ignore */ }
+      slashDismissedValue = null;
+      closeSlash();
+      return;
+    }
+    if (lower === full) { slashDismissedValue = null; closeSlash(); return; }
+    if (slashDismissedValue === value) { closeSlash(); return; }
+    const matches = SLASH_COMMANDS.filter((c) => c.cmd.startsWith(lower));
+    if (!matches.length) { closeSlash(); return; }
+    slashOpen = true;
+    menu.innerHTML = matches.map((c, i) => `<div class="mention-item${i === 0 ? ' active' : ''}" data-cmd="${c.cmd}"><span class="slash-cmd">${c.cmd}</span><span class="slash-desc">${escapeHtml(c.desc)}</span></div>`).join('');
+    menu.classList.remove('hidden');
+  }
+
   function mentionContext(box) {
     const pos = box.selectionStart == null ? box.value.length : box.selectionStart;
     const before = box.value.slice(0, pos);
@@ -1267,6 +1319,27 @@
           return;
         }
       }
+      if (slashOpen && !e.isComposing) {
+        if (e.key === 'Enter' || e.key === 'Tab') {
+          e.preventDefault();
+          applySlash('/clear');
+          return;
+        }
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          slashDismissedValue = $('#inputBox').value;
+          closeSlash();
+          return;
+        }
+      }
+      if (e.key === 'Tab' && !e.isComposing) {
+        const boxT = $('#inputBox');
+        if (boxT && boxT.value.toLowerCase() === '/clear' && boxT.selectionStart !== boxT.selectionEnd) {
+          e.preventDefault();
+          boxT.setSelectionRange(boxT.value.length, boxT.value.length);
+          return;
+        }
+      }
       if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
         e.preventDefault();
         sendMessage();
@@ -1282,9 +1355,18 @@
         if (agent) selectMention(agent);
       });
     }
+    const slashMenuEl = $('#slashMenu');
+    if (slashMenuEl) {
+      slashMenuEl.addEventListener('mousedown', (e) => {
+        const item = e.target.closest('.mention-item');
+        if (!item) return;
+        e.preventDefault();
+        applySlash(item.dataset.cmd);
+      });
+    }
     const inputBoxEl = $('#inputBox');
-    inputBoxEl.addEventListener('input', updateMention);
-    inputBoxEl.addEventListener('compositionend', () => setTimeout(updateMention, 0));
+    inputBoxEl.addEventListener('input', () => { updateMention(); updateSlash(); });
+    inputBoxEl.addEventListener('compositionend', () => setTimeout(() => { updateMention(); updateSlash(); }, 0));
 
     $('#btnEmoji').addEventListener('click', (e) => {
       e.stopPropagation();
