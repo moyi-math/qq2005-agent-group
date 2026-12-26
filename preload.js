@@ -5,6 +5,7 @@ const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('qq', {
   minimize: () => ipcRenderer.invoke('win:minimize'),
   close: () => ipcRenderer.invoke('win:close'),
+  quitApp: () => ipcRenderer.invoke('win:quit'),
   loggedIn: () => ipcRenderer.invoke('win:panel'),
   panelSize: () => ipcRenderer.invoke('win:panel'),
   chatSize: () => ipcRenderer.invoke('win:chat'),

@@ -1,6 +1,6 @@
 'use strict';
 
-const { app, BrowserWindow, ipcMain, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, shell, dialog, Tray, Menu } = require('electron');
 const { spawn } = require('child_process');
 const path = require('path');
 const fs = require('fs');
@@ -19,6 +19,8 @@ const MODEL = {
 };
 
 let win = null;
+let tray = null;
+let isQuitting = false;
 const privateWins = new Map();
 let projectWin = null;
 let spaceWin = null;
@@ -204,6 +206,10 @@ function setupIpc() {
   ipcMain.handle('win:close', (e) => {
     const w = BrowserWindow.fromWebContents(e.sender);
     if (w) w.close();
+  });
+  ipcMain.handle('win:quit', () => {
+    isQuitting = true;
+    app.quit();
   });
   ipcMain.handle('win:panel', (e) => {
     const w = BrowserWindow.fromWebContents(e.sender) || win;
@@ -803,6 +809,37 @@ function createWindow() {
     },
   });
   win.loadFile(path.join(__dirname, 'index.html'));
+  win.on('close', async (e) => {
+    if (isQuitting) return;
+    e.preventDefault();
+    let choice;
+    try {
+      choice = await dialog.showMessageBox(win, {
+        type: 'question',
+        title: 'QQ2005',
+        message: '要退出 QQ2005,还是最小化到系统托盘?',
+        detail: '最小化托盘后程序继续在后台运行,点击右下角托盘里的企鹅图标可以重新打开。',
+        buttons: ['最小化到托盘', '退出应用', '取消'],
+        defaultId: 0,
+        cancelId: 2,
+        noLink: true,
+      });
+    } catch (err) {
+      return;
+    }
+    if (!win || win.isDestroyed()) return;
+    if (choice.response === 1) {
+      isQuitting = true;
+      app.quit();
+    } else if (choice.response === 0) {
+      if (tray) {
+        win.hide();
+        try {
+          tray.displayBalloon({ title: 'QQ2005 学习版', content: '已最小化到系统托盘,点企鹅图标可以重新打开。' });
+        } catch (err) { /* ignore */ }
+      }
+    }
+  });
   win.on('closed', () => { win = null; });
   if (process.env.QQ_AUTOSHOT) setupAutoShot();
 }
@@ -834,6 +871,37 @@ function createPrivateWindow(agentId, meName) {
 }
 
 /* 调试用:QQ_AUTOSHOT=login,main 自动截图到项目目录(不设该变量则不生效) */
+/* ---------- 系统托盘 & 关闭确认 ---------- */
+
+function showMainWindow() {
+  if (!win || win.isDestroyed()) {
+    createWindow();
+    return;
+  }
+  if (win.isMinimized()) win.restore();
+  win.show();
+  win.focus();
+}
+
+function setupTray() {
+  if (tray) return;
+  try {
+    tray = new Tray(path.join(__dirname, 'assets', 'icon.ico'));
+    tray.setToolTip('QQ2005 学习版');
+    const menu = Menu.buildFromTemplate([
+      { label: '显示 QQ2005', click: showMainWindow },
+      { type: 'separator' },
+      { label: '退出 QQ2005', click: () => { isQuitting = true; app.quit(); } },
+    ]);
+    tray.setContextMenu(menu);
+    tray.on('click', showMainWindow);
+    tray.on('double-click', showMainWindow);
+  } catch (e) {
+    console.error('TRAY INIT FAIL', e);
+    tray = null;
+  }
+}
+
 function setupAutoShot() {
   const steps = (process.env.QQ_AUTOSHOT || '').split(',');
   win.webContents.once('did-finish-load', async () => {
@@ -1182,8 +1250,11 @@ app.whenReady().then(() => {
   setupProjectIpc();
   setupSpaceIpc();
   createWindow();
+  setupTray();
 });
 
+app.on('before-quit', () => { isQuitting = true; });
+
 app.on('window-all-closed', () => {
-  app.quit();
+  if (isQuitting || !tray) app.quit();
 });

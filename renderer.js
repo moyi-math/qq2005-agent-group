@@ -975,7 +975,7 @@
     const menus = {
       file: [
         { label: '清空聊天记录', fn: () => clearChat() },
-        { label: '退出 QQ', fn: () => window.qq.close() },
+        { label: '退出 QQ', fn: () => window.qq.quitApp() },
       ],
       edit: [
         { label: '清空输入框', fn: () => { const b = $('#inputBox'); b.value = ''; b.focus(); } },
