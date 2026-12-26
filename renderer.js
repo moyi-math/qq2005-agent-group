@@ -53,7 +53,7 @@
     debug: false,
   };
 
-  const RANK = { xiaoai: 1, amo: 2, aze: 4, xiaochao: 5, laozhou: 6 };
+  const RANK = { xiaoai: 1, amo: 2, lin: 3, aze: 4, xiaochao: 5, laozhou: 6 };
 
   /* ================= 经典 QQ 音效 ================= */
   const SOUND_FILES = {
@@ -236,6 +236,7 @@
       ['amo', '来了。刚扫完端口顺手进的群。电脑、网络的事丢这儿,能跑就行,别问违法的事。'],
       ['aze', '等等,楼上这出场也太装了吧?😏 那咋了,群里的气氛和刷题心态这块,我阿泽包了。兄弟你今天想学点啥?'],
       ['xiaochao', '已记笔记:新成员 小明 入群 ✍️ 建议大家养成“每天总结一个知识点”的习惯~'],
+      ['lin', '我是启发导师林老师。我不直接给答案,只负责问你几个好问题——答案得你自己想出来,要不要先来一个?'],
     ];
     return lines.map(([from, text], i) => ({
       id: 'seed-' + i,
@@ -373,6 +374,7 @@
     amo: 'amo',
     aze: 'aze',
     xiaochao: 'xiaochao xc weiyuan wy',
+    lin: 'lin linlaoshi lls laoshi ls qifa qfdaoshi qfds',
   };
   let mentionOpen = false;
   let mentionItems = [];
@@ -484,6 +486,14 @@
     const input = $('#inputBox');
     const text = input.value.trim();
     if (!text) return;
+    if (/^\/clear$/i.test(text)) {
+      if (state.busy || state.awaiting) { toast('等群友把话说完再清屏~'); return; }
+      input.value = '';
+      closeMention();
+      clearChat();
+      input.focus();
+      return;
+    }
     if (state.busy) { toast('等群友们把话说完再发嘛~'); return; }
     input.value = '';
     closeMention();
@@ -785,7 +795,7 @@
       });
       const box = $('#afResults', wrap);
       if (!results.length) {
-        box.innerHTML = '<div class="af-empty">没有找到符合条件的用户<br>试试群成员的昵称或 QQ 号(5205001 ~ 5205005)</div>';
+        box.innerHTML = '<div class="af-empty">没有找到符合条件的用户<br>试试群成员的昵称或 QQ 号(5205001 ~ 5205007)</div>';
         return;
       }
       box.innerHTML = results.map((a) => {
@@ -875,7 +885,7 @@
       <div style="font-weight:bold; color:#1b4f8a; margin-bottom:6px;">【群公告】</div>
       <div style="line-height:1.8; background:#fff; border:1px solid #C3C9D4; padding:8px 10px;">
         ${escapeHtml(GROUP.notice)}<br>
-        群号:${GROUP.number} · 编程学习群,由 5 位学习型 Agent 组成<br>
+        群号:${GROUP.number} · 编程学习群,由 6 位学习型 Agent 组成<br>
         · 直接在下面输入问题,群友会按各自的擅长的领域来回答<br>
         · 输入 @ 会弹出成员候选,继续打字(如 @老)自动筛选,↑↓ 选、回车/Tab/点击上屏<br>
         · 群空间:点左下「空间」,让老周排课表,一课一课看讲义、记要点、做练习<br>
@@ -1013,7 +1023,7 @@
       <div style="line-height:1.8">
         一个千禧年 QQ 风格的 AI 编程学习群客户端<br>
         模型:opencode-go │ deepseek-v4.1-flash<br>
-        群友:老周、小艾、阿默、阿泽、小抄(5 位)<br>
+        群友:老周、小艾、阿默、阿泽、小抄、林老师(6 位)<br>
         支持群聊 / 点击成员资料卡「发消息」进入私聊<br>
         项目工作台:写代码 + 本机运行(每次确认)+ 阿默 review / 老周排计划<br>
         群空间:老周排课表 + 小艾写讲义 + 小抄要点卡 + 小测 + 学习进度<br>

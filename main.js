@@ -873,6 +873,34 @@ function setupAutoShot() {
       await wait(Number(process.env.QQ_CHAT_WAIT || 14000));
       await shoot('shot-chat.png');
     }
+    if (steps.includes('socratic')) {
+      try {
+        await win.webContents.executeJavaScript(`(() => { const inp = document.querySelector('#inputBox'); inp.value = '@林老师 递归是什么?为什么要用它?'; document.querySelector('#sendBtn').click(); })()`);
+      } catch (e) { console.error(e); }
+      await wait(Number(process.env.QQ_CHAT_WAIT || 14000));
+      await shoot('shot-lin.png');
+      try {
+        const last = await win.webContents.executeJavaScript(`(() => { const els = document.querySelectorAll('#msgList .msg-bubble'); return els.length ? els[els.length - 1].textContent : ''; })()`);
+        console.log('SOCRATIC REPLY:', String(last).replace(/\s+/g, ' ').slice(0, 200));
+      } catch (e) { /* ignore */ }
+    }
+    if (steps.includes('clear')) {
+      await wait(500);
+      try {
+        const before = await win.webContents.executeJavaScript(`document.querySelectorAll('#msgList .msg').length`);
+        const deadline = Date.now() + Number(process.env.QQ_CLEAR_WAIT || 15000);
+        while (Date.now() < deadline) {
+          const active = await win.webContents.executeJavaScript(`document.querySelector('#typingLine') && document.querySelector('#typingLine').classList.contains('active')`);
+          if (!active) break;
+          await wait(400);
+        }
+        await win.webContents.executeJavaScript(`(() => { const inp = document.querySelector('#inputBox'); inp.value = '/clear'; document.querySelector('#sendBtn').click(); })()`);
+        await wait(600);
+        const after = await win.webContents.executeJavaScript(`document.querySelector('#msgList') ? document.querySelector('#msgList').textContent : ''`);
+        console.log('CLEAR TEST before=' + before + ' after=' + String(after).replace(/\s+/g, ' ').slice(0, 120));
+        await shoot('shot-clear.png');
+      } catch (e) { console.error('CLEAR TEST FAIL', e); }
+    }
     if (steps.includes('sound')) {
       try {
         const r = await win.webContents.executeJavaScript(`(async () => {

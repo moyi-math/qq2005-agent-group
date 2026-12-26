@@ -148,6 +148,14 @@
     const input = $('#pmInput');
     const text = input.value.trim();
     if (!text || state.busy) return;
+    if (/^\/clear$/i.test(text)) {
+      input.value = '';
+      state.messages = [];
+      window.qq.privateClear(agentId);
+      render();
+      input.focus();
+      return;
+    }
     input.value = '';
     state.messages.push({ id: 'pm-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), from: 'me', text, ts: Date.now() });
     render();
