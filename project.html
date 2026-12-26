@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; script-src 'self'">
+  <title>项目工作台 - 编程学习群</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="private-body project-body">
+<div id="projectApp" class="project-window">
+  <div class="titlebar">
+    <div class="tb-left"><img class="tb-logo-img" src="assets/avatars/me.webp" alt="" draggable="false"><span class="tb-title" id="pwTitle">项目工作台 - 编程学习群</span></div>
+    <div class="tb-right">
+      <button class="tb-btn" data-win="minimize" title="最小化">─</button>
+      <button class="tb-btn close" data-win="close" title="关闭">✕</button>
+    </div>
+  </div>
+
+  <div class="pw-toolbar">
+    <span class="pw-tb-label">项目</span>
+    <select id="projectSelect" class="pw-select" title="切换项目"></select>
+    <button id="btnNewProject" class="tool-btn">＋ 新建项目</button>
+    <button id="btnDelProject" class="tool-btn">删除项目</button>
+    <span id="pwStatus" class="pw-status">就绪</span>
+  </div>
+
+  <div class="pw-main">
+    <aside class="pw-left">
+      <div class="panel-title">项目文件</div>
+      <div id="pwFiles" class="pw-files"></div>
+      <div class="pw-file-actions">
+        <input id="pwNewFileName" class="pw-file-input" placeholder="新文件名,如 utils.py" spellcheck="false">
+        <button id="pwBtnAddFile" class="xp-btn mini">新建</button>
+      </div>
+      <div class="pw-left-tip">支持运行:.py .js .html .c .cpp .ps1 .bat .sh</div>
+    </aside>
+
+    <section class="pw-center">
+      <div class="pw-filebar">
+        <span id="pwCurrentFile" class="pw-current-file">(还没有文件)</span>
+        <span id="pwFileMeta" class="pw-file-meta"></span>
+      </div>
+      <textarea id="pwEditor" class="pw-editor" spellcheck="false" wrap="off" placeholder="先点上方「＋ 新建项目」开始一个项目吧"></textarea>
+      <div class="pw-actions">
+        <button id="pwRunBtn" class="qp-btn primary" title="保存并运行当前文件">▶ 运行</button>
+        <button id="pwReviewBtn" class="qp-btn" title="请阿默 review 当前代码">请阿默 review</button>
+        <button id="pwPlanBtn" class="qp-btn" title="请老周排项目计划">请老周排计划</button>
+        <span class="pw-action-tip">Ctrl+S 保存 · Ctrl+Enter 运行 · Tab 缩进</span>
+      </div>
+      <div class="pw-console-head"><span>控制台输出</span><button id="pwClearConsole" class="pw-mini-link">清空</button></div>
+      <pre id="pwConsole" class="pw-console"></pre>
+    </section>
+
+    <aside class="pw-right">
+      <div class="panel-title">项目计划(老周)</div>
+      <div id="pwPlan" class="pw-note"></div>
+      <div class="panel-title">代码评审(阿默)</div>
+      <div id="pwReview" class="pw-note"></div>
+    </aside>
+  </div>
+
+  <div id="pwRunConfirm" class="pw-confirm hidden">
+    <div class="pw-confirm-box">
+      <div class="pw-confirm-title">安全确认</div>
+      <pre id="pwConfirmText" class="pw-confirm-text"></pre>
+      <div class="pw-confirm-btns">
+        <button id="pwConfirmOk" class="qp-btn primary">确认运行</button>
+        <button id="pwConfirmCancel" class="qp-btn">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="pwModalRoot"></div>
+</div>
+<script src="agents.js"></script>
+<script src="project.js"></script>
+</body>
+</html>

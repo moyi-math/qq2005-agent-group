@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; script-src 'self'">
+  <title>QQ2005</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="private-body">
+<div id="privateApp" class="private-window">
+  <div class="titlebar">
+    <div class="tb-left"><img class="tb-logo-img" src="assets/avatars/me.webp" alt="" draggable="false"><span class="tb-title" id="tbTitle">聊天中</span></div>
+    <div class="tb-right">
+      <button class="tb-btn" data-win="minimize" title="最小化">─</button>
+      <button class="tb-btn close" data-win="close" title="关闭">✕</button>
+    </div>
+  </div>
+
+  <div class="pm-top">
+    <img class="pm-avatar" id="pmAvatar" src="" alt="">
+    <div class="pm-headinfo">
+      <div class="pm-headline">
+        <span class="pm-name" id="pmName">小艾</span>
+        <span class="msg-badge hidden" id="pmBadge"></span>
+        <span class="pm-level" id="pmLevel"></span>
+        <span class="pm-title" id="pmTitle"></span>
+      </div>
+      <div class="pm-sub" id="pmSub">私聊中</div>
+    </div>
+  </div>
+
+  <div class="pm-menurow">
+    <button class="pm-menu-btn" id="pmBtnClear">清空记录</button>
+    <button class="pm-menu-btn" id="pmBtnSound">音效:开</button>
+    <span class="pm-tip" id="pmTip"></span>
+  </div>
+
+  <div id="pmMsgList" class="msg-list pm-msg-list"></div>
+  <div id="pmTyping" class="typing-line"></div>
+
+  <div class="toolbar">
+    <button class="tool-btn" id="pmEmojiBtn" title="表情">☺ 表情</button>
+    <button class="tool-btn" id="pmShakeBtn" title="窗口抖动">〰 抖动</button>
+    <div class="toolbar-model">QQ2005 · 私聊</div>
+  </div>
+
+  <div class="input-area">
+    <textarea id="pmInput" spellcheck="false" placeholder="输入消息,按 Enter 发送(Shift+Enter 换行)"></textarea>
+    <div class="send-row">
+      <span class="send-hint">Enter 发送 · Shift+Enter 换行</span>
+      <button id="pmCloseBtn" class="close-btn">关闭(C)</button>
+      <button id="pmSendBtn" class="send-btn">发送(S)</button>
+    </div>
+  </div>
+
+  <div id="pmEmojiPanel" class="emoji-panel hidden"></div>
+</div>
+<script src="agents.js"></script>
+<script src="private.js"></script>
+</body>
+</html>

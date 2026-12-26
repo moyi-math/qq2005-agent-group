@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; script-src 'self'">
+  <title>QQ空间 - 编程学习群</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="private-body space-body">
+<div id="spaceApp" class="space-window">
+  <div class="titlebar">
+    <div class="tb-left"><img class="tb-logo-img" src="assets/avatars/group.webp" alt="" draggable="false"><span class="tb-title" id="spWindowTitle">QQ空间 - 编程学习群</span></div>
+    <div class="tb-right">
+      <button class="tb-btn" data-win="minimize" title="最小化">─</button>
+      <button class="tb-btn close" data-win="close" title="关闭">✕</button>
+    </div>
+  </div>
+
+  <div class="space-top">
+    <div class="space-brand">
+      <span class="space-logo">QQ空间</span>
+      <span class="space-sub">编程学习群 · 学习空间</span>
+    </div>
+    <div class="space-top-right">
+      <span id="spProgress" class="sp-progress">还没有课程</span>
+      <button id="spNewTopicBtn" class="sp-top-btn">＋ 新开一门课</button>
+    </div>
+  </div>
+
+  <div class="space-main">
+    <aside class="sp-left">
+      <div class="panel-title">课程表</div>
+      <div id="spTopicBox" class="sp-topic-box"></div>
+      <div id="spLessonList" class="sp-lessons"></div>
+      <div class="sp-left-tip">老周排课表 · 小艾写讲义 · 小抄整理要点<br>一次只生成一课,保存在本机</div>
+    </aside>
+
+    <section class="sp-center">
+      <div id="spArticle" class="sp-article"></div>
+    </section>
+
+    <aside class="sp-right">
+      <div class="panel-title">本课要点(小抄)</div>
+      <div id="spKeyPoints" class="sp-card"></div>
+      <div class="panel-title">动手练习</div>
+      <div id="spPractice" class="sp-card"></div>
+      <div class="panel-title">小测(点开看答案)</div>
+      <div id="spQuiz" class="sp-card"></div>
+    </aside>
+  </div>
+
+  <div id="spToast" class="sp-toast hidden"></div>
+  <button id="spSelAsk" class="sp-sel-ask hidden" title="选中讲义里的内容后点这里,发到群里问群友">问群友</button>
+
+  <div id="spNewTopicMask" class="pw-modal-mask hidden">
+    <div class="pw-confirm-box sp-newtopic-box">
+      <div class="pw-confirm-title">开一门新课(老周来排课表)</div>
+      <div class="sp-form">
+        <div class="pw-form-row"><span class="pw-form-label">学什么</span><input id="spTopicGoal" class="af-input" placeholder="如:Redis、Python 函数、算法入门" spellcheck="false"></div>
+        <div class="pw-form-row"><span class="pw-form-label">基础</span><input id="spTopicLevel" class="af-input" placeholder="如:零基础 / 会一点 Python" spellcheck="false"></div>
+        <div id="spFormTip" class="sp-form-tip">老周会先排 6~8 课的课表,不会一次塞满全文;每课点开时再写讲义并保存在本机。</div>
+      </div>
+      <div class="pw-confirm-btns">
+        <button id="spCreateOk" class="qp-btn primary">让老周排课</button>
+        <button id="spCreateCancel" class="qp-btn">取消</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="agents.js"></script>
+<script src="space.js"></script>
+</body>
+</html>

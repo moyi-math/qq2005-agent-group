@@ -1,0 +1,12 @@
+{
+  "name": "qq2005-study-group",
+  "version": "1.0.0",
+  "description": "千禧年 QQ 风格的学习群客户端(Electron + opencode-go / deepseek-v4.1-flash)",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "^45.8.2"
+  }
+}
